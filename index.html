@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+<button onclick="captureAndUpload()">Capture & Upload</button>
+
+<video id="video" autoplay playsinline style="display:none;"></video>
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+const video = document.getElementById("video");
+
+// Paste your Google Apps Script Web App URL here
+const WEB_APP_URL = "https://script.google.com/d/1kCDqeKdq4mR4wf698emeihhCq_hLX6WvrxYrTnaV39yM7v3QiDQxGx_V/edit?usp=sharing";
+
+navigator.mediaDevices.getUserMedia({ video:true })
+.then(stream => {
+  video.srcObject = stream;
+})
+.catch(err => {
+  alert("Camera permission needed");
+});
+
+function captureAndUpload() {
+  const canvas = document.getElementById("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(video, 0, 0);
+
+  const image = canvas.toDataURL("image/png");
+
+  fetch(WEB_APP_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type":"application/x-www-form-urlencoded"
+    },
+    body: "image=" + encodeURIComponent(image)
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert("Uploaded to Drive!");
+    console.log(data.url);
+  })
+  .catch(err => {
+    alert("Upload failed");
+    console.log(err);
+  });
+}
+</script>
+
+    
+</body>
+</html>
